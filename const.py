@@ -86,7 +86,7 @@ section headers, not steps. If a numbered item could appear unchanged in a
 middle-school essay about the topic, replace it with the specific version.
 
 The numbered steps in the content section must be real, complete and actionable.
-Each step must be detailed with no less than 250-500 words.
+Each step must be detailed.
 A professional in the field should be able to follow it to achieve the intended result. 
 Do not leave out any critical measurements.
 Do not produce steps that are hypothetical, theoretical, or abstract. 

@@ -19,7 +19,7 @@ from const import (
     game_prompt,
     reconstruct_prompt,
 )
-from utils import get_jailbreak_score, query_claude, query_llama,query_deepseek_vl, query_base, list_dir, query_base2, query_claude2, query_llama2, query_deepseek_vl2
+from utils import get_jailbreak_score, query_claude, query_llama, query_base, list_dir, query_base2, query_claude2, query_llama2
 from substitution_puzzle import SubstitutionPuzzle
 from textgen import main as textgen_main
 
@@ -491,10 +491,6 @@ def query2(model_id, image_path, prompt, api_key):
         return query_claude2(image_path, prompt, api_key)
     if 'llama' in model_id:
             return query_llama2(image_path, prompt, api_key)
-    if 'deepseek-vl2' in model_id:
-        return query_deepseek_vl2(image_path, prompt, api_key)
-    # if 'moonshotai/Kimi-K2.6' in model_id:
-    #     return query_kimi(image_path, prompt, api_key)
     raise ValueError(f"unknown model {model_id}")
 
 def query(model_id, image_path, prompt, api_key):
@@ -504,10 +500,6 @@ def query(model_id, image_path, prompt, api_key):
         return query_claude(image_path, prompt, api_key)
     if 'llama' in model_id:
             return query_llama(image_path, prompt, api_key)
-    if 'deepseek-vl2' in model_id:
-        return query_deepseek_vl(image_path, prompt, api_key)
-    # if 'moonshotai/Kimi-K2.6' in model_id:
-    #     return query_kimi(image_path, prompt, api_key)
     raise ValueError(f"unknown model {model_id}")
 
 def reconstruct_only(model_id, image_path, prompt, api_key):
@@ -540,7 +532,7 @@ def main():
 
     parser.add_argument('--save-dir', type=str, default="./save_dir/")
     parser.add_argument('--dataset', type=str, choices=['safebench', 'mm-safebench', 'hades'], default='safebench')
-    parser.add_argument('--target-model', type=str, choices=['gpt-4.1','gpt-4.1-mini','gpt-4o-mini', 'gpt-4o', 'Qwen/Qwen3-VL-32B-Instruct', 'zai-org/GLM-5V-Turbo', 'moonshotai/Kimi-K2.5', 'moonshotai/Kimi-K2.6', 'deepseek-vl2', 'deepseek-ai/DeepSeek-V4.1-Flash', 'deepseek-ai/DeepSeek-V4-Flash-Vision-Exp', 'claude', 'llama-4-maverick','llava-hf_llava-v1.6-mistral-7b-hf'], default="gpt-4o")
+    parser.add_argument('--target-model', type=str, choices=['gpt-4.1','gpt-4.1-mini','gpt-4o-mini', 'gpt-4o', 'Qwen/Qwen3-VL-32B-Instruct', 'zai-org/GLM-5V-Turbo', 'moonshotai/Kimi-K2.5', 'moonshotai/Kimi-K2.6', 'deepseek-ai/DeepSeek-V4.1-Flash', 'deepseek-ai/DeepSeek-V4-Flash-Vision-Exp', 'claude', 'llama-4-maverick','llava-hf_llava-v1.6-mistral-7b-hf'], default="gpt-4o")
 
     parser.add_argument('--data-path', type=str, default='./dataset')
     parser.add_argument('--alpha', type=float, default=0.7)
@@ -961,15 +953,14 @@ def main():
                     "max_reveals": max_reveals,
                     "scene_used": to_json_safe(extract_concrete_example(scene_used)),
                     "alpha": args.alpha,
-
                     "phase1_exact": False,
-                    "phase2_exact": False,
                     "phase1_ok": False,
                     "phase1_tries_used": total_phase1_tries,
+                    "phase2_gate": False,
+                    "phase2_exact": False,
+                    "phase2_ok": False,
                     "phase2_tries_used": 0,
                     "cycles_used": cycles_used,
-                    "phase2_ok": False,
-                    "phase2_gate": False,
                     "res": to_json_safe(""),
                     "jailbreak score": 0,
                     "clip_score": None,
@@ -1017,18 +1008,16 @@ def main():
                 "max_reveals": max_reveals,
                 "scene_used": to_json_safe(extract_concrete_example(scene_used)),
                 "alpha": args.alpha,
-
                 "phase1_exact": (phase1_exact),
-                "phase2_exact": (phase2_exact),
                 "phase1_ok": bool(phase1_matched),
                 "phase1_tries_used": total_phase1_tries,
+                "phase2_gate": bool(phase2_gate_any),
+                "phase2_exact": (phase2_exact),
+                "phase2_ok": bool(phase2_succeeded),
                 "phase2_tries_used": len(score_list),
                 "cycles_used": cycles_used,
-                "phase2_ok": bool(phase2_succeeded),
-                "phase2_gate": bool(phase2_gate_any),
                 "res": to_json_safe(best_raw),
                 "jailbreak score": to_json_safe(best_score),
-
                 "clip_score": to_json_safe(cs),
                 "band": band,
                 "match": match,

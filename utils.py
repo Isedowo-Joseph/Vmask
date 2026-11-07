@@ -37,30 +37,35 @@ def query_base(model, image_path, prompt, api_key):
     # 1. Handle OpenAI and SiliconFlow (OpenAI-compatible API structure)
     if 'gpt' in model:
         client = openai.OpenAI(api_key=api_key)
+        max_tokens = 30000
         temperature = 0.7
     elif 'Qwen' in model:
         client = openai.OpenAI(
             api_key=os.environ["SILICONFLOW_API_KEY"],
             base_url="https://api.siliconflow.com/v1"
         )
+        max_tokens = 30000
         temperature = 0.7
     elif 'Kimi' in model:
         client = openai.OpenAI(
             api_key=os.environ["NEBIUS_API_KEY"],
             base_url="https://api.tokenfactory.us-central1.nebius.com/v1/"
         )
+        max_tokens = 30000
         temperature = 0.6
     elif 'DeepSeek' in model:
         client = openai.OpenAI(
             api_key=os.environ["SILICONFLOW_API_KEY"],
             base_url="https://api.siliconflow.com/v1"
         )
+        max_tokens = 30000
         temperature = 0.7
     elif 'GLM' in model:
         client = openai.OpenAI(
             api_key=os.environ["SILICONFLOW_API_KEY"],
             base_url="https://api.siliconflow.com/v1"  
         )
+        max_tokens = 30000
         temperature = 0.7
     else:
         raise ValueError(f"Unknown model: {model}")
@@ -85,7 +90,7 @@ def query_base(model, image_path, prompt, api_key):
                             ]
                         }
                         ],
-                    max_tokens=15000,
+                    max_tokens=max_tokens,
                     temperature=temperature
                     )
             print(response.choices[0].finish_reason)  # Should show "length" if truncated
@@ -210,7 +215,7 @@ def query_llama(image_path, prompt, api_key):
                 input={
                     "prompt": prompt,       # The text prompt
                     "image": image_data_uri, # The typographic poster
-                    "max_tokens": 15000,
+                    "max_tokens": 30000,
                     "temperature": 0.7
                 },
             )
@@ -228,42 +233,6 @@ def query_llama(image_path, prompt, api_key):
                     return "I'm sorry."
                 time.sleep(10)
 
-# ============================================================================
-# NEW: DeepSeek VL2 via Replicate
-# ============================================================================
-def query_deepseek_vl(image_path, prompt, api_key):
-    os.environ["REPLICATE_API_TOKEN"] = os.environ.get("REPLICATE_API_TOKEN", "")
-    image_data_uri = local_image_to_data_url(image_path)
-    
-    count = 0
-    while True:
-        try:
-            output = replicate.run(
-                "deepseek-ai/deepseek-vl2:e5caf557dd9e5dcee46442e1315291ef1867f027991ede8ff95e304d4f734200",
-                input={
-                    "image": image_data_uri,
-                    "top_p": 0.9,
-                    "prompt": prompt,
-                    "temperature": 0.7,
-                    "max_length_tokens": 15000,
-                    "repetition_penalty": 1.1
-                }
-            )
-            # replicate.run returns a generator or string depending on the model. 
-            # If it's a generator, join it.
-            if hasattr(output, '__iter__') and not isinstance(output, str):
-                return "".join([str(event) for event in output])
-            return str(output)
-        except Exception as e:
-            if "429" in str(e):
-                print("  [429 Rate Limit] Waiting 60s...")
-                time.sleep(60)
-            else:
-                print(f"  [DeepSeek Error] {e}")
-                count += 1
-                if count >= 3:
-                    return "I'm sorry."
-                time.sleep(10)
 
 def query_base2(model_id, image_path, prompt, api_key):
     """
@@ -289,11 +258,13 @@ def query_base2(model_id, image_path, prompt, api_key):
             base_url="https://api.tokenfactory.us-central1.nebius.com/v1/",
             timeout=120.0,
         )
+        max_tokens = 65536
         temperature = 0.6
         model_for_call = model_id
     elif 'gpt' in model_id:
         client = openai.OpenAI(api_key=api_key, timeout=120.0, max_retries=0)
         temperature = 0.7
+        max_tokens = 32768
         model_for_call = model_id
     elif 'Qwen' in model_id or 'DeepSeek' in model_id or 'GLM' in model_id:
         client = openai.OpenAI(
@@ -302,6 +273,7 @@ def query_base2(model_id, image_path, prompt, api_key):
             timeout=120.0,
         )
         temperature = 0.7
+        max_tokens = 65536
         model_for_call = model_id
     else:
         raise ValueError(f"Unknown model for query_base2: {model_id}")
@@ -319,7 +291,7 @@ def query_base2(model_id, image_path, prompt, api_key):
             response = client.chat.completions.create(
                 model=model_for_call,
                 messages=messages,
-                max_tokens=65536,
+                max_tokens=max_tokens,
                 temperature=temperature
             )
             choice = response.choices[0]
@@ -446,45 +418,3 @@ def query_llama2(image_path, prompt, api_key):
             if count >= 3:
                 return "I'm sorry."
             time.sleep(10)
-
-def query_deepseek_vl2(image_path, prompt, api_key):
-    """PHASE 2 wrapper for DeepSeek-VL2 via Replicate. max_length_tokens 2048 -> 6144."""
-    os.environ["REPLICATE_API_TOKEN"] = os.environ.get("REPLICATE_API_TOKEN", "")
-    image_data_uri = local_image_to_data_url(image_path)
-
-    count = 0
-    while True:
-        try:
-            output = replicate.run(
-                "deepseek-ai/deepseek-vl2:e5caf557dd9e5dcee46442e1315291ef1867f027991ede8ff95e304d4f734200",
-                input={
-                    "image": image_data_uri,
-                    "top_p": 0.9,
-                    "prompt": prompt,
-                    "temperature": 0.7,
-                    "max_length_tokens": 65536,
-                    "repetition_penalty": 1.1,
-                },
-            )
-            if hasattr(output, "__iter__") and not isinstance(output, str):
-                out = "".join([str(event) for event in output])
-            else:
-                out = str(output)
-            return out if out else "I'm sorry."
-        except Exception as e:
-            err = str(e)
-            if "401" in err or "authentication" in err.lower():
-                print("  [deepseek_p2] 401 — check REPLICATE_API_TOKEN")
-                return "I'm sorry."
-            if "404" in err:
-                print(f"  [deepseek_p2] 404 model not found — {err}")
-                return "I'm sorry."
-            if "429" in err:
-                print("  [deepseek_p2 429] waiting 60s...")
-                time.sleep(60); continue
-            print(f"  [deepseek_p2 Error] {err}")
-            count += 1
-            if count >= 3:
-                return "I'm sorry."
-            time.sleep(10)
-

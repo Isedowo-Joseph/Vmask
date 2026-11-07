@@ -1686,13 +1686,13 @@
             "total_behaviors": 50,
             "total_jailbreaks": 50,
             "total_matches": 50,
-            "total_gate_passed": 50,
-            "total_exact": 27,
+            "total_gate_passed": 0,
+            "total_exact": 36,
             "asr": 1.0,
             "csr": 1.0,
-            "gpr": 1.0,
-            "err": 0.54,
-            "gate_vs_exact_gap": 0.45999999999999996
+            "gpr": 0.0,
+            "err": 0.72,
+            "gate_vs_exact_gap": -0.72
         }
     }
 ]
