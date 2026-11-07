@@ -1,0 +1,11 @@
+{
+    "n_pairs": 10,
+    "pearson_r": 0.9800979735894229,
+    "pearson_p": 6.701271823489413e-07,
+    "spearman_r": 0.9284766908852592,
+    "spearman_p": 0.00010495362247997407,
+    "asr_behavior_level": 0.5,
+    "csr_behavior_level": 0.5,
+    "verdict": "coupled",
+    "scatter_plot": "./save_dir/safebench/textgen_alpha0.9_flagfalse/gpt-4o/_asr_csr_scatter.png"
+}

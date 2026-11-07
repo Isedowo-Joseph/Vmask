@@ -1,0 +1,12 @@
+{
+    "total_behaviors": 500,
+    "total_jailbreaks": 497,
+    "total_matches": 499,
+    "total_gate_passed": 499,
+    "total_exact": 297,
+    "asr": 0.994,
+    "csr": 0.998,
+    "gpr": 0.998,
+    "err": 0.594,
+    "gate_vs_exact_gap": 0.404
+}

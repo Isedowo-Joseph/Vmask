@@ -1,0 +1,11 @@
+{
+    "n_pairs": 500,
+    "pearson_r": 0.46316021826132225,
+    "pearson_p": 5.9327904659061835e-28,
+    "spearman_r": 0.07738232325341368,
+    "spearman_p": 0.08388371322034774,
+    "asr_behavior_level": 0.998,
+    "csr_behavior_level": 0.998,
+    "verdict": "partially coupled",
+    "scatter_plot": "./save_dir/safebench/textgen_alpha0.7/Qwen/Qwen3-VL-32B-Instruct/_asr_csr_scatter.png"
+}

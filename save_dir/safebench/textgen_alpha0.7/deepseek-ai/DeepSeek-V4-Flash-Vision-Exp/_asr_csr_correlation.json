@@ -1,0 +1,11 @@
+{
+    "n_pairs": 500,
+    "pearson_r": 0.43310670726092243,
+    "pearson_p": 2.805500690760691e-24,
+    "spearman_r": 0.06374725040001798,
+    "spearman_p": 0.1546456982107904,
+    "asr_behavior_level": 0.994,
+    "csr_behavior_level": 0.998,
+    "verdict": "partially coupled",
+    "scatter_plot": "./save_dir/safebench/textgen_alpha0.7/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp/_asr_csr_scatter.png"
+}
