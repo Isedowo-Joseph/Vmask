@@ -162,3 +162,11 @@ cython_debug/
 #.idea/
 dataset/
 blend_work/
+blend_work_game/
+blend_work_llm/
+blend_work_puzzle/
+blend_work_cycles/
+save_dir/
+public_record.py
+reaggregate.py
+
